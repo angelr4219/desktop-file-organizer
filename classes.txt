@@ -1,0 +1,22 @@
+# ============================================================
+# CLASSES CONFIG — edit this list each quarter
+# ============================================================
+# Format: CLASSNAME: keyword1, keyword2, keyword3
+# CLASSNAME = how the folder will be named
+# keywords  = substrings matched case-insensitively in filenames
+#
+# To add a new class:   just add a new line below
+# To remove a class:    delete or comment out (#) the line
+# ============================================================
+
+# Current quarter: Spring 2026 (Apr–Jun)
+PHYS115A: 115a, phys115, physics_115, physics115, Griffiths, Quantum_mechanics, Quantum, Mechanics
+PHYS127: 127, phys127, physics_127, physics127, hartle
+PHYS110B: 110b, phys110, physics_110, physics110, Griffiths, Electricity,Magnetism
+Cheatsheet: Cheatsheet, Review, Summary, 
+
+# Personal project keywords (future use — not sorted yet)
+# MARIACHI: mariachi, juvenil, westwood
+# POISSON: poisson, fenics, fenicsx
+# CNSI: cnsi
+# MUSIC_TRANSCRIPTION: transcription
