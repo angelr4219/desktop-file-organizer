@@ -8,6 +8,16 @@ Personal file sorting, GitHub sync, and document viewer for Angel's Mac Mini.
 - **Auto-syncs** sorted class files to their Overleaf/GitHub repos (Physics-115, Physics-127, Physics110B)
 - **GUI** (`file_organizer.py`) — drag-and-drop inbox, file tree, PDF/text viewer, class editor
 
+## Read aloud
+
+The Document Viewer has a **🔊 Read Aloud** button. It opens the current file in
+[ChatGodApp-FileReader](https://github.com/angelr4219/ChatGodApp-FileReader) (`Code/claude corner/ChatGodApp`), which reads notes,
+PDFs and textbooks out loud with natural voices, speaks LaTeX math properly, and highlights the transcript as it goes. The reader starts
+automatically if it isn't running. Its **📚 Library** shows the same classes, repos and textbooks as this app.
+
+**Textbooks** go in a `Textbook/` folder inside a class folder, e.g. `Random Readings/2026-Q4-Oct-Dec/PHYS115A/Textbook/`.
+`sync_repos.sh` skips `Textbook/` folders, so textbook PDFs are never pushed to the class repos.
+
 ## Scripts
 
 | File | Purpose |

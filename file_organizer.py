@@ -5,8 +5,13 @@ file_organizer.py — GUI for Angel's file sorting and GitHub sync system
 import sys
 import os
 import re
+import json
 import shutil
 import subprocess
+import threading
+import time
+import urllib.request
+import webbrowser
 from pathlib import Path
 from datetime import datetime, timedelta
 
@@ -32,6 +37,10 @@ HW_DIR       = BASE_DIR / "Homework"
 READINGS_DIR = BASE_DIR / "Random Readings"
 MISC_DIR     = BASE_DIR / "Miscellaneous"
 DOWNLOADS    = HOME / "Downloads"
+
+# Read-aloud app (ChatGodApp file reader): reads notes / textbooks out loud with a live transcript
+READER_DIR   = BASE_DIR / "Code/claude corner/ChatGodApp"
+READER_URL   = "http://127.0.0.1:5050"
 
 # ── Gruvbox palette ────────────────────────────────────────────────────────
 BG     = "#282828"
@@ -95,6 +104,39 @@ QFrame#dropZone[active=true] {{
 """
 
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  Read aloud (hands the file to the ChatGodApp reader)
+# ══════════════════════════════════════════════════════════════════════════════
+def _reader_alive() -> bool:
+    try:
+        urllib.request.urlopen(READER_URL + "/library", timeout=1)
+        return True
+    except Exception:
+        return False
+
+
+def read_aloud(path: str, on_error=None):
+    """Start the reader if needed, load `path` into it, and open it in the browser."""
+    def work():
+        try:
+            if not _reader_alive():
+                py = READER_DIR / ".venv/bin/python"
+                subprocess.Popen([str(py), "chat_god_app.py", "--no-browser"], cwd=READER_DIR,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+                for _ in range(60):
+                    time.sleep(0.25)
+                    if _reader_alive():
+                        break
+            req = urllib.request.Request(READER_URL + "/load", data=json.dumps({"source": path}).encode(),
+                                         headers={"Content-Type": "application/json"})
+            urllib.request.urlopen(req, timeout=180)
+            webbrowser.open(READER_URL)
+        except Exception as exc:
+            if on_error:
+                on_error(str(exc))
+    threading.Thread(target=work, daemon=True).start()
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -271,16 +313,19 @@ class DocViewer(QWidget):
         self.page_lbl.setMinimumWidth(100)
         self.next_btn   = QPushButton("Next  ›")
         self.ext_btn    = QPushButton("↗  Open in Preview")
+        self.read_btn   = QPushButton("🔊  Read Aloud")
         self.export_btn = QPushButton("💾  Export as PDF")
 
         self.open_btn.clicked.connect(self._pick_file)
         self.prev_btn.clicked.connect(self._prev)
         self.next_btn.clicked.connect(self._next)
         self.ext_btn.clicked.connect(self._open_external)
+        self.read_btn.clicked.connect(self._read_aloud)
+        self.read_btn.setToolTip("Read this file out loud in the reader (math is spoken properly)")
         self.export_btn.clicked.connect(self._export_pdf)
 
         for w in (self.open_btn, self.prev_btn, self.page_lbl,
-                  self.next_btn, self.ext_btn, self.export_btn):
+                  self.next_btn, self.ext_btn, self.read_btn, self.export_btn):
             bar.addWidget(w)
         bar.addStretch()
         lay.addLayout(bar)
@@ -368,12 +413,17 @@ class DocViewer(QWidget):
         self.prev_btn.setEnabled(has and self._page > 0)
         self.next_btn.setEnabled(has and self._page < total - 1)
         self.ext_btn.setEnabled(self._path is not None)
+        self.read_btn.setEnabled(self._path is not None)
         is_text = self._path is not None and Path(self._path).suffix.lower() != ".pdf"
         self.export_btn.setEnabled(is_text)
 
     def _open_external(self):
         if self._path:
             subprocess.run(["open", self._path])
+
+    def _read_aloud(self):
+        if self._path:
+            read_aloud(self._path, on_error=lambda msg: print(f"Read aloud failed: {msg}"))
 
     def _export_pdf(self):
         if not self._path:

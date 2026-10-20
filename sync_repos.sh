@@ -69,12 +69,12 @@ sync_repo() {
             # Lecture notes from all quarters
             while IFS= read -r -d '' f; do
                 safe_copy_to_repo "$f" "$repo_dir/115a/notes"
-            done < <(find "$READINGS_DIR" -path "*/PHYS115A/*" -type f -not -name ".DS_Store" -print0 2>/dev/null)
+            done < <(find "$READINGS_DIR" -path "*/PHYS115A/*" -type f -not -name ".DS_Store" -not -path "*/Textbook/*" -print0 2>/dev/null)
 
             # Homework PDFs
             while IFS= read -r -d '' f; do
                 safe_copy_to_repo "$f" "$repo_dir/115a/homework-pdfs"
-            done < <(find "$HW_DIR" -path "*/PHYS115A/*" -type f -not -name ".DS_Store" -print0 2>/dev/null)
+            done < <(find "$HW_DIR" -path "*/PHYS115A/*" -type f -not -name ".DS_Store" -not -path "*/Textbook/*" -print0 2>/dev/null)
             ;;
 
         Physics-127)
@@ -87,24 +87,24 @@ sync_repo() {
             # Lecture notes
             while IFS= read -r -d '' f; do
                 safe_copy_to_repo "$f" "$latest_week/notes"
-            done < <(find "$READINGS_DIR" -path "*/PHYS127/*" -type f -not -name ".DS_Store" -print0 2>/dev/null)
+            done < <(find "$READINGS_DIR" -path "*/PHYS127/*" -type f -not -name ".DS_Store" -not -path "*/Textbook/*" -print0 2>/dev/null)
 
             # Homework/solution PDFs
             while IFS= read -r -d '' f; do
                 safe_copy_to_repo "$f" "$latest_week"
-            done < <(find "$HW_DIR" -path "*/PHYS127/*" -type f -not -name ".DS_Store" -print0 2>/dev/null)
+            done < <(find "$HW_DIR" -path "*/PHYS127/*" -type f -not -name ".DS_Store" -not -path "*/Textbook/*" -print0 2>/dev/null)
             ;;
 
         Physics110B)
             # Lecture notes
             while IFS= read -r -d '' f; do
                 safe_copy_to_repo "$f" "$repo_dir/notes"
-            done < <(find "$READINGS_DIR" -path "*/PHYS110B/*" -type f -not -name ".DS_Store" -print0 2>/dev/null)
+            done < <(find "$READINGS_DIR" -path "*/PHYS110B/*" -type f -not -name ".DS_Store" -not -path "*/Textbook/*" -print0 2>/dev/null)
 
             # Homework PDFs
             while IFS= read -r -d '' f; do
                 safe_copy_to_repo "$f" "$repo_dir/homework-pdfs"
-            done < <(find "$HW_DIR" -path "*/PHYS110B/*" -type f -not -name ".DS_Store" -print0 2>/dev/null)
+            done < <(find "$HW_DIR" -path "*/PHYS110B/*" -type f -not -name ".DS_Store" -not -path "*/Textbook/*" -print0 2>/dev/null)
             ;;
 
     esac
